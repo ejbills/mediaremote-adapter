@@ -258,6 +258,9 @@ public class MediaController {
 
         listeningProcess?.terminationHandler = { [weak self] process in
             DispatchQueue.main.async {
+                // A process stopped by a restart can exit after its replacement started;
+                // clearing that replacement would leave it running unseen alongside the next one.
+                guard self?.listeningProcess === process else { return }
                 self?.listeningProcess = nil
                 self?.listeningInputPipe = nil
                 if self?.eventCount != 0 {
