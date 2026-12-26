@@ -263,9 +263,10 @@ public class MediaController {
                 guard self?.listeningProcess === process else { return }
                 self?.listeningProcess = nil
                 self?.listeningInputPipe = nil
-                if self?.eventCount != 0 {
-                    self?.onListenerTerminated?()
-                }
+                // Only a listener that exited by itself gets here: stopListening and
+                // the periodic restart both drop their reference first. Report it even
+                // if it died before its first event, so the owner can start a new one.
+                self?.onListenerTerminated?()
             }
         }
 
